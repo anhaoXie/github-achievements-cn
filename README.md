@@ -9,7 +9,7 @@ GitHub 个人主页侧栏的 **Achievements（成就）** 是一组小徽章，�
 
 ## 一览：现在能拿到的 7 个徽章
 
-| 徽章 | 触发条件 | 等级门槛（x2 / x3 / x4） |
+| 徽章 | 触发条件 | 门槛（基础 / x2 / x3 / x4） |
 | --- | --- | --- |
 | 🦈 **Pull Shark** | 你的 Pull Request 被合并 | 2 / 16 / 128 / 1024 个 |
 | ⚡ **Quickdraw** | 打开 issue 或 PR 后 5 分钟内关闭 | 一次性 |
@@ -60,6 +60,17 @@ GitHub 个人主页侧栏的 **Achievements（成就）** 是一组小徽章，�
 部分徽章有 Bronze（x2）/ Silver（x3）/ Gold（x4）等级，等级标签显示在徽章图片角落。完整门槛见 [docs/tiers.md](docs/tiers.md)。
 
 做徽章操作前后，建议对照 [docs/checklist.md](docs/checklist.md) 逐项自查，能排掉大部分「操作了但没触发」的问题。
+
+> 注意：一览表的门槛列是 **基础 / x2 / x3 / x4** 四个数（基础档 + 三级角标），不是只有三级。
+
+## 自检
+
+```powershell
+node tools/check.mjs
+```
+
+它核对四件事：一览表门槛与 [docs/tiers.md](docs/tiers.md) 逐项一致、声称的徽章数等于表格行数、
+README 的相对链接都存在、`docs/` 下没有孤儿文档。改了一处数字忘了改另一处会直接失败。
 
 ## 参考
 

@@ -1,0 +1,78 @@
+/* 文档自检：README 与 docs/ 不能各说各话。
+ *
+ *   node tools/check.mjs
+ *
+ * 纯 Node、零依赖。检查四件事：
+ *   1. 一览表里四个有等级徽章的门槛，与 docs/tiers.md 逐项一致；
+ *   2. 一览表声称的徽章数 = 表格实际行数；
+ *   3. README 里的相对链接都存在；
+ *   4. docs/ 下每篇文档都被 README 链接到（没有被遗忘的孤儿文档）。
+ */
+import { existsSync, readFileSync, readdirSync } from "node:fs";
+import { dirname, join } from "node:path";
+import { fileURLToPath } from "node:url";
+
+const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
+const read = (p) => readFileSync(join(ROOT, p), "utf8");
+
+const results = [];
+function check(name, ok, detail) {
+  results.push(ok);
+  console.log((ok ? "  PASS " : "  FAIL ") + name + (detail ? "  — " + detail : ""));
+}
+
+const readme = read("README.md");
+const tiers = read("docs/tiers.md");
+const numbersIn = (text) => [...text.matchAll(/\d+/g)].map((m) => Number(m[0]));
+
+/* ---------- 1) 门槛数字两边一致 ---------- */
+const TIERED = ["Pull Shark", "Pair Extraordinaire", "Galaxy Brain", "Starstruck"];
+for (const badge of TIERED) {
+  const row = readme.split("\n").find((line) => line.includes(badge));
+  const readmeNumbers = row ? numbersIn(row.split("|")[3] ?? "") : [];
+  const section = tiers
+    .split(/^### /m)
+    .find((part) => part.startsWith(badge));
+  const tierRows = section
+    ? section
+        .split("\n")
+        .filter((line) => /^\| (基础|Bronze|Silver|Gold)/.test(line))
+    : "";
+  // 门槛在第 3 列；第 2 列是「Bronze（x2）」这类标签，里面的 2/3/4 不是门槛。
+  const tierNumbers = Array.isArray(tierRows)
+    ? tierRows.flatMap((line) => numbersIn(line.split("|")[2] ?? ""))
+    : [];
+  check(
+    `README 里 ${badge} 的门槛与 docs/tiers.md 一致`,
+    readmeNumbers.length === 4 &&
+      JSON.stringify(readmeNumbers) === JSON.stringify(tierNumbers),
+    `README ${readmeNumbers.join("/") || "(缺)"} vs tiers ${tierNumbers.join("/") || "(缺)"}`,
+  );
+}
+
+/* ---------- 2) 声称的徽章数 = 表格行数 ---------- */
+const overview = readme.split("## 一览")[1]?.split("\n## ")[0] ?? "";
+const rows = overview
+  .split("\n")
+  .filter((line) => /^\| .* \| .* \| .* \|$/.test(line))
+  .slice(2); // 去掉表头与分隔行
+const claimed = readme.match(/现在能拿到的 (\d+) 个徽章/);
+check(
+  `一览表声称 ${claimed?.[1] ?? "?"} 个徽章，表格实际 ${rows.length} 行`,
+  Boolean(claimed) && Number(claimed[1]) === rows.length,
+);
+
+/* ---------- 3) 相对链接都存在 ---------- */
+const links = [...readme.matchAll(/\]\(([^)#]+\.md)(?:#[^)]+)?\)/g)].map((m) => m[1]);
+const missing = links.filter((p) => !existsSync(join(ROOT, p)));
+check("README 的相对链接都存在", missing.length === 0, missing.join(", "));
+
+/* ---------- 4) docs/ 下没有孤儿文档 ---------- */
+const docs = readdirSync(join(ROOT, "docs")).filter((f) => f.endsWith(".md"));
+const linked = new Set(links.map((p) => p.replace(/^docs\//, "")));
+const orphans = docs.filter((f) => !linked.has(f));
+check("docs/ 下每篇文档都被 README 链接", orphans.length === 0, orphans.join(", "));
+
+const failed = results.filter((ok) => !ok).length;
+console.log(`\n${failed ? "有失败项" : "全部通过"}：${results.length - failed}/${results.length}`);
+process.exit(failed ? 1 : 0);
