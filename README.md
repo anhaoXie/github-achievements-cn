@@ -34,7 +34,7 @@ GitHub 个人主页侧栏的 **Achievements（成就）** 是一组小徽章，�
 | Heart On Your Sleeve | 测试中，未正式上线（用 ❤️ 回应内容） |
 | Open Sourcerer | 测试中，未正式上线（在多个公开仓库有 PR 合入） |
 | Finishing Touch | 新徽章，「改进 GitHub UI 质量的已合并 PR」，外部贡献者是否可拿官方未说明 |
-| Proxima Pioneer / Staffshipper / Staffuser | GitHub 内部徽章，普通用户拿不到 |
+| Proxima Pioneer / Proxima Staffshipper / Proxima Staffuser | GitHub 内部徽章，普通用户拿不到 |
 
 详见 [docs/retired-and-disabled.md](docs/retired-and-disabled.md)。
 
@@ -69,8 +69,9 @@ GitHub 个人主页侧栏的 **Achievements（成就）** 是一组小徽章，�
 node tools/check.mjs
 ```
 
-它核对四件事：一览表门槛与 [docs/tiers.md](docs/tiers.md) 逐项一致、声称的徽章数等于表格行数、
-README 的相对链接都存在、`docs/` 下没有孤儿文档。改了一处数字忘了改另一处会直接失败。
+它核对五件事：一览表门槛与 [docs/tiers.md](docs/tiers.md) 逐项一致、声称的徽章数等于表格行数、
+README 的相对链接都存在、`docs/` 下没有孤儿文档、README 的「已停发 / 未上线」表与
+[docs/retired-and-disabled.md](docs/retired-and-disabled.md) 的徽章名一一对应。改了一处数字忘了改另一处会直接失败。
 
 ## 参考
 
