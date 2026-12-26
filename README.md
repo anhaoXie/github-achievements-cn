@@ -69,9 +69,11 @@ GitHub 个人主页侧栏的 **Achievements（成就）** 是一组小徽章，�
 node tools/check.mjs
 ```
 
-它核对五件事：一览表门槛与 [docs/tiers.md](docs/tiers.md) 逐项一致、声称的徽章数等于表格行数、
+它核对六件事：一览表门槛与 [docs/tiers.md](docs/tiers.md) 逐项一致、声称的徽章数等于表格行数、
 README 的相对链接都存在、`docs/` 下没有孤儿文档、README 的「已停发 / 未上线」表与
-[docs/retired-and-disabled.md](docs/retired-and-disabled.md) 的徽章名一一对应。改了一处数字忘了改另一处会直接失败。
+[docs/retired-and-disabled.md](docs/retired-and-disabled.md) 的徽章名一一对应、
+四篇分级徽章指南（Pull Shark / Pair Extraordinaire / Galaxy Brain / Starstruck）里的等级门槛与总表逐项一致。
+改了一处数字忘了改另一处会直接失败。
 
 ## 参考
 

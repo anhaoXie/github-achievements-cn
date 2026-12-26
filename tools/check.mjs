@@ -2,12 +2,13 @@
  *
  *   node tools/check.mjs
  *
- * 纯 Node、零依赖。检查五件事：
+ * 纯 Node、零依赖。检查六件事：
  *   1. 一览表里四个有等级徽章的门槛，与 docs/tiers.md 逐项一致；
  *   2. 一览表声称的徽章数 = 表格实际行数；
  *   3. README 里的相对链接都存在；
  *   4. docs/ 下每篇文档都被 README 链接到（没有被遗忘的孤儿文档）；
- *   5. README 的「已经不发放 / 还没上线」表与 docs/retired-and-disabled.md 的徽章名一一对应。
+ *   5. README 的「已经不发放 / 还没上线」表与 docs/retired-and-disabled.md 的徽章名一一对应；
+ *   6. 四篇分级徽章指南里的等级门槛，与 docs/tiers.md 逐项一致。
  */
 import { existsSync, readFileSync, readdirSync } from "node:fs";
 import { dirname, join } from "node:path";
@@ -98,6 +99,28 @@ check(
     ? `README 有而详情页无：${missingFromDoc.join("、") || "无"}；详情页有而 README 无：${missingFromReadme.join("、") || "无"}`
     : `${retiredNames.length} 个徽章名一致`,
 );
+
+/* ---------- 6) 分册里的等级门槛与 docs/tiers.md 一致 ---------- */
+// docs/tiers.md 是总表，但每个分级徽章的指南里还各抄了一份门槛表。只比对
+// README↔tiers 时，分册抄错（例如 Starstruck 的 Gold 写成 4095）没人会发现。
+const TIER_GUIDES = {
+  'Pull Shark': 'docs/pull-shark.md',
+  'Pair Extraordinaire': 'docs/pair-extraordinaire.md',
+  'Galaxy Brain': 'docs/galaxy-brain.md',
+  'Starstruck': 'docs/starstruck.md',
+};
+for (const [badge, path] of Object.entries(TIER_GUIDES)) {
+  const section = tiers.split(/^### /m).find((part) => part.startsWith(badge));
+  const master = section
+    ? [...section.matchAll(/^\| (基础|Bronze|Silver|Gold)[^|]*\|[^|]*?(\d+)/gm)].map((m) => Number(m[2]))
+    : [];
+  const guide = [...read(path).matchAll(/^\| (基础|Bronze|Silver|Gold)[^|]*\|[^|]*?(\d+)/gm)].map((m) => Number(m[2]));
+  check(
+    `${path} 的等级门槛与 docs/tiers.md 一致`,
+    master.length === 4 && JSON.stringify(master) === JSON.stringify(guide),
+    `tiers ${master.join('/') || '(缺)'} vs ${path} ${guide.join('/') || '(缺)'}`,
+  );
+}
 
 const failed = results.filter((ok) => !ok).length;
 console.log(`\n${failed ? "有失败项" : "全部通过"}：${results.length - failed}/${results.length}`);
